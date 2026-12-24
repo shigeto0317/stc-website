@@ -712,8 +712,7 @@ function cardSequence(my) {
   at(tLogo, function () {
     C.cLogo.classList.add('on');
     if (fast) { C.cLogo.classList.add('reduced'); return; }
-    if (window.KM) { KM.replay($('pLogo')); }
-    later(function () { if (my === RUN) { C.cLogo.classList.add('settled'); } }, 3000);   // 粒が落ち着いたらロゴ画像に差し替え
+    later(function () { if (my === RUN) { C.cLogo.classList.add('settled'); } }, 60);   // ロゴはぼかしから浮かび上がらせる（小さい画面で粒が文字にならないため粒はやめた）
   });
   at(tLogo + (fast ? 0 : 2200), function () { C.actions.classList.add('on'); });
 }

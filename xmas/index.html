@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://www.st-consul.co.jp/xmas/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/motion.css?v=20261224c">
+<link rel="stylesheet" href="assets/motion.css?v=20261224d">
 
 <style>
 :root{
@@ -166,13 +166,10 @@ button{font:inherit;color:inherit}
 .c-sig .role{font-size:.8em;letter-spacing:.14em;margin-right:.8em}
 .c-sig .fn{font-size:1.12em;color:var(--ink);letter-spacing:.2em}
 .c-logo{position:relative;width:68%;aspect-ratio:5927/600;margin-top:1.2em;flex:none}
-.c-logo .plogo{position:absolute;left:-12.5%;top:50%;width:125%;transform:translateY(-50%);aspect-ratio:5927/600;min-height:0}
-.c-logo .logo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.4s ease}
-.c-logo .km-particles-canvas{transition:opacity 1.2s ease}
-.c-logo.settled .logo-img{opacity:1}
-.c-logo.settled .km-particles-canvas{opacity:0}
-.c-logo.reduced .logo-img{opacity:1;transition:none}
-.c-logo.reduced .km-particles-canvas{display:none}
+.c-logo .logo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:blur(5px);transform:scale(1.06);
+  transition:opacity 1.6s ease,filter 1.8s var(--ease),transform 2s var(--ease)}
+.c-logo.settled .logo-img{opacity:1;filter:none;transform:none}
+.c-logo.reduced .logo-img{opacity:1;filter:none;transform:none;transition:none}
 .actions{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .actions.on{opacity:1;pointer-events:auto}
 .btn{display:inline-block;min-height:42px;padding:11px 22px;border-radius:99px;border:1px solid rgba(243,217,139,.65);
@@ -217,7 +214,7 @@ button{font:inherit;color:inherit}
                 <div class="c-rule c-item" id="cRule"></div>
                 <div class="c-body" id="cBody" data-km="lines" data-km-dur="1000" data-km-stagger="420" data-km-delay="0"></div>
                 <div class="c-sig c-item" id="cSig"><span class="role">代表取締役</span><span class="fn">田代 茂人</span></div>
-                <div class="c-logo" id="cLogo"><div class="plogo" id="pLogo" data-km="particles" data-km-image="assets/stc_logo_color.png" data-km-gap="2" data-km-max="2600" aria-hidden="true"></div><img class="logo-img" id="logoImg" src="assets/stc_logo_color.png" alt="株式会社ST CONSULTING"></div>
+                <div class="c-logo" id="cLogo"><img class="logo-img" id="logoImg" src="assets/stc_logo_color.png" alt="株式会社ST CONSULTING"></div>
               </div>
             </div>
           </div>
@@ -253,9 +250,9 @@ button{font:inherit;color:inherit}
   <div id="status" role="status" aria-live="polite"></div>
 </div>
 
-<script src="assets/motion.js?v=20261224c"></script>
-<script src="assets/config.js?v=20261224c"></script>
-<script src="assets/shared.js?v=20261224c"></script>
-<script src="assets/card.js?v=20261224c"></script>
+<script src="assets/motion.js?v=20261224d"></script>
+<script src="assets/config.js?v=20261224d"></script>
+<script src="assets/shared.js?v=20261224d"></script>
+<script src="assets/card.js?v=20261224d"></script>
 </body>
 </html>
