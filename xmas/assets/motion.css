@@ -1,0 +1,396 @@
+/* =====================================================================
+   motion.css  Ver1.2
+   Webの動き部品。HTMLに data-km="…" を付けるだけで動く。
+   motion.js とセットで使う。外部の読み込み（CDN・Webフォント）なし。
+   ・JSが動かない時は、ふつうに全部見える（隠しっぱなしにしない）
+   ・「動きを減らす」設定の人には、動かさずに最後の形をすぐ見せる
+   ===================================================================== */
+
+:root {
+  --km-navy: #1C3461;   /* 藍 */
+  --km-gold: #B6A069;   /* 金インキ */
+  --km-foil: #C9A84E;   /* 金箔 */
+  --km-paper: #F8F5EE;  /* 生成り */
+  --km-ink: #212A3B;    /* 文字の紺 */
+  --km-ease: cubic-bezier(.2, .7, .2, 1);
+  --km-dur: .8s;
+}
+
+/* 共通：SVGの効果（屈折・揺らぎ）をしまっておく見えない箱 */
+.km-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* ---------------------------------------------------------------------
+   reveal ＝ 入場のふわっと
+   --------------------------------------------------------------------- */
+html.km-js [data-km~="reveal"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity var(--km-dur) var(--km-ease), transform var(--km-dur) var(--km-ease), filter var(--km-dur) var(--km-ease);
+  transition-delay: var(--km-delay, 0ms);
+}
+html.km-js [data-km~="reveal"][data-km-from="left"]  { transform: translate3d(-36px, 0, 0); }
+html.km-js [data-km~="reveal"][data-km-from="right"] { transform: translate3d(var(--km-shift, 36px), 0, 0); }
+html.km-js [data-km~="reveal"][data-km-from="blur"]  { transform: none; filter: blur(14px); }
+html.km-js [data-km~="reveal"][data-km-from="scale"] { transform: scale(.9); }
+html.km-js [data-km~="reveal"].km-in { opacity: 1; transform: none; filter: none; }
+
+/* ---------------------------------------------------------------------
+   pixel ＝ 升目のモザイクがほどけて中身が出る
+   --------------------------------------------------------------------- */
+[data-km~="pixel"], .km-pixel-host { position: relative; }
+.km-pixel-host { display: inline-block; max-width: 100%; vertical-align: top; }
+html.km-js [data-km~="pixel"]:not(.km-ready) { visibility: hidden; }
+.km-pixel-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 2; border-radius: inherit; display: block;
+}
+
+/* ---------------------------------------------------------------------
+   parallax ＝ スクロールで奥行き
+   --------------------------------------------------------------------- */
+html.km-js [data-km~="parallax"] { will-change: transform; }
+
+/* ---------------------------------------------------------------------
+   fan ＝ 重ねたカードが扇形に開く（子どもを同じ升に重ねる）
+   --------------------------------------------------------------------- */
+[data-km~="fan"] {
+  display: grid; place-items: center;
+  padding: 28px 0 36px;
+  overflow-x: clip;            /* 開いたカードで横スクロールを出さない（縦ははみ出してよい） */
+}
+[data-km~="fan"] > * {
+  grid-area: 1 / 1;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--km-r0, 0deg));
+  transition: transform .6s var(--km-ease), box-shadow .3s ease;
+}
+[data-km~="fan"].km-open > * {
+  transform: translate3d(var(--km-x, 0px), var(--km-y, 0px), 0) rotate(var(--km-r, 0deg));
+}
+[data-km~="fan"].km-open > *:hover {
+  z-index: 5;
+  transform: translate3d(var(--km-x, 0px), calc(var(--km-y, 0px) - 16px), 0) rotate(var(--km-r, 0deg));
+}
+
+/* ---------------------------------------------------------------------
+   tilt ＝ カーソルの方へ3Dに傾く＋光の反射
+   --------------------------------------------------------------------- */
+[data-km~="tilt"] { position: relative; transition: transform .5s var(--km-ease); will-change: transform; }
+[data-km~="tilt"].km-tilting { transition: transform .12s ease-out; }
+.km-glare {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(circle at var(--km-gx, 50%) var(--km-gy, 50%), rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 58%);
+}
+[data-km~="tilt"].km-tilting .km-glare { opacity: 1; }
+@keyframes km-wobble {
+  0%   { transform: perspective(900px); }
+  30%  { transform: perspective(900px) rotateY(6deg) rotateX(-3deg); }
+  65%  { transform: perspective(900px) rotateY(-4deg) rotateX(2deg); }
+  100% { transform: perspective(900px); }
+}
+[data-km~="tilt"].km-wobble { animation: km-wobble .7s var(--km-ease); }
+
+/* ---------------------------------------------------------------------
+   loader ＝ 0→100 の数字と文字、幕が上へ抜ける（1回だけ）
+   JSが無い時は出さない。万一JSが止まっても3.2秒で必ず消える。
+   --------------------------------------------------------------------- */
+[data-km~="loader"] { display: none; }
+html.km-js [data-km~="loader"] {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  position: fixed; inset: 0; z-index: 2147483000;
+  background: var(--km-loader-bg, var(--km-navy)); color: var(--km-loader-fg, var(--km-paper));
+  transition: transform .45s cubic-bezier(.7, 0, .3, 1);
+  animation: km-failsafe 0s linear 3.2s forwards;
+}
+@keyframes km-failsafe { to { visibility: hidden; opacity: 0; pointer-events: none; } }
+html.km-js [data-km~="loader"].km-lift { transform: translate3d(0, -100%, 0); }
+html.km-js [data-km~="loader"].km-gone { display: none; }
+.km-loader-num {
+  font: 600 clamp(48px, 9vw, 112px)/1 "Montserrat", "BIZ UDPGothic", sans-serif;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em;
+}
+.km-loader-bar { position: relative; width: min(240px, 60vw); height: 1px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+.km-loader-bar i { position: absolute; inset: 0; background: var(--km-foil); transform-origin: 0 50%; transform: scaleX(0); }
+.km-loader-text {
+  max-width: 90vw; text-align: center;
+  font: 500 clamp(12px, 1.6vw, 15px)/1.4 "Montserrat", "BIZ UDPGothic", sans-serif;
+  letter-spacing: .42em; padding-left: .42em;
+}
+.km-loader-text span {
+  display: inline-block; opacity: 0; transform: translate3d(0, .7em, 0);
+  transition: opacity .45s ease, transform .45s var(--km-ease);
+  transition-delay: calc(var(--i, 0) * 35ms);
+}
+.km-run .km-loader-text span { opacity: 1; transform: none; }
+
+/* ---------------------------------------------------------------------
+   magnet ＝ ボタンが少し吸い寄せられる（マウスの時だけ）
+   --------------------------------------------------------------------- */
+[data-km~="magnet"] { transition: transform .5s cubic-bezier(.2, .9, .25, 1.25); will-change: transform; }
+[data-km~="magnet"].km-pull { transition: transform .18s ease-out; }
+
+/* ---------------------------------------------------------------------
+   count ＝ 見えたら数え上げ
+   --------------------------------------------------------------------- */
+[data-km~="count"] { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------------
+   ripple ＝ 押した所から波紋
+   --------------------------------------------------------------------- */
+[data-km~="ripple"] { position: relative; overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+.km-ripple-dot {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: -1;
+  background: var(--km-ripple, currentColor); opacity: .26;
+  transform: scale(0); animation: km-ripple .65s cubic-bezier(.2, .6, .3, 1) forwards;
+}
+@keyframes km-ripple { to { transform: scale(1); opacity: 0; } }
+
+/* ---------------------------------------------------------------------
+   scrub ＝ スクロール連動の物語（舞台が止まって場面が切り替わる）
+   JSが動くと .km-scrub-live が付き、背の高い区画＋stickyの舞台になる。
+   --------------------------------------------------------------------- */
+.km-scrub-live {
+  --km-sh: var(--km-stage-h, 100vh);
+  position: relative;
+  height: calc(var(--km-sh) + (var(--km-n, 3) - 1) * var(--km-step-len, 75vh));
+}
+@supports (height: 100svh) {
+  .km-scrub-live { --km-sh: var(--km-stage-h, 100svh); }
+}
+.km-scrub-live > .km-stage {
+  position: sticky; top: var(--km-stage-top, 0px);
+  height: var(--km-sh); overflow: hidden;
+}
+.km-stage [data-km-step] {
+  position: absolute; inset: 0; margin: 0; opacity: 0; will-change: opacity;
+}
+.km-stage [data-km-step] > :is(img, svg, picture, video, canvas) {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  object-fit: cover; transform: scale(var(--km-z, 1)); transform-origin: 50% 50%;
+}
+.km-fit-contain .km-stage [data-km-step] > :is(img, picture, video) { object-fit: contain; }
+.km-stage figcaption {
+  position: absolute; left: clamp(16px, 5vw, 56px); bottom: clamp(36px, 8vh, 88px);
+  max-width: min(560px, calc(100% - 32px));
+  padding: 14px 18px; border-radius: 12px;
+  background: rgba(248, 245, 238, .92); color: var(--km-ink);
+  transform: translate3d(0, var(--km-cy, 0px), 0);
+  opacity: var(--km-ca, 1);
+}
+/* 絵と説明を左右（スマホは上下）に並べる型：data-km-layout="split" */
+[data-km-layout="split"] .km-stage [data-km-step] {
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(16px, 3vw, 40px); padding: clamp(16px, 3vw, 40px);
+}
+[data-km-layout="split"] .km-stage [data-km-step] > :is(img, svg, picture, video, canvas) {
+  position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; border-radius: 14px;
+}
+[data-km-layout="split"] .km-stage figcaption {
+  position: relative; left: auto; bottom: auto; max-width: none; background: none; padding: 0;
+}
+@media (max-width: 720px) {
+  [data-km-layout="split"] .km-stage [data-km-step] { grid-template-columns: minmax(0, 1fr); align-content: center; }
+}
+.km-scrub-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.km-scrub-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(28, 52, 97, .14); z-index: 6; }
+.km-scrub-bar i { position: absolute; inset: 0; background: var(--km-foil); transform-origin: 0 50%; transform: scaleX(0); }
+img[data-km-frame] { display: none; }
+img[data-km-frame].km-frame-show, img.km-frame-show { display: block; width: 100%; height: auto; }
+
+/* ---------------------------------------------------------------------
+   gradient ＝ 動くグラデーション背景（WebGL。無ければCSSで代わり）
+   --------------------------------------------------------------------- */
+[data-km~="gradient"] { position: relative; isolation: isolate; }
+.km-bg-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: -1; display: block; border-radius: inherit; pointer-events: none;
+}
+.km-gradient-css {
+  background: linear-gradient(120deg, var(--km-c0), var(--km-c1), var(--km-c2), var(--km-c3, var(--km-c0)), var(--km-c0));
+  background-size: 300% 300%;
+  animation: km-grad var(--km-gdur, 18s) ease-in-out infinite alternate;
+}
+@keyframes km-grad { 0% { background-position: 0% 40%; } 100% { background-position: 100% 60%; } }
+
+/* ---------------------------------------------------------------------
+   glass ＝ 液体ガラスの板（ぼかし＋彩度＋縁の光。Chromium系は屈折も）
+   --------------------------------------------------------------------- */
+[data-km~="glass"] {
+  position: relative;
+  border-radius: var(--km-radius, 20px);
+  background: rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 14px 34px rgba(17, 28, 52, .18);
+}
+[data-km~="glass"].km-refract {
+  backdrop-filter: url(#km-glass-refract) blur(9px) saturate(170%);
+}
+.km-glass-edge {
+  position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1.5px;
+  background:
+    radial-gradient(circle at var(--km-gx, 22%) var(--km-gy, 0%), rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(150deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-km~="glass"] { background: rgba(248, 245, 238, .82); }
+}
+
+/* ---------------------------------------------------------------------
+   particles ＝ 粒子が集まって文字やロゴになる
+   --------------------------------------------------------------------- */
+[data-km~="particles"] { position: relative; min-height: 200px; touch-action: pan-y; }
+.km-particles-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+[data-km~="particles"].km-ready { color: transparent; }
+[data-km~="particles"].km-ready > :not(.km-particles-canvas) { visibility: hidden; }
+
+/* ---------------------------------------------------------------------
+   metal ＝ 液体金属のように光が流れる文字・ロゴ
+   --------------------------------------------------------------------- */
+.km-metal-text {
+  background-image: linear-gradient(100deg,
+    var(--km-m0) 0%, var(--km-m1) 18%, var(--km-m2) 30%, var(--km-m1) 42%,
+    var(--km-m3) 58%, var(--km-m1) 76%, var(--km-m0) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.km-metal-wobble { filter: url(#km-metal-wobble); }
+
+/* ---------------------------------------------------------------------
+   settle ＝ 写真が少し寄った所（1.12倍）から、ゆっくり1倍へ戻る
+   外側の箱に overflow:hidden（または clip）を付けて、大きくした分を隠す
+   --------------------------------------------------------------------- */
+html.km-js [data-km~="settle"] {
+  transform: scale(var(--km-s0, 1.12));
+  transform-origin: var(--km-origin, 50% 50%);
+  transition: transform var(--km-sdur, 2400ms) cubic-bezier(.25, .6, .3, 1) var(--km-sdelay, 0ms);
+  will-change: transform;
+}
+html.km-js [data-km~="settle"].km-in { transform: none; }
+
+/* ---------------------------------------------------------------------
+   lines ＝ 文字が1行ずつ、行の枠の下から せり上がる
+   .km-line（隠す枠）の上下に少しだけ余白を足し、字の頭や「g」の足が切れないようにしてある
+   --------------------------------------------------------------------- */
+html.km-js [data-km~="lines"]:not(.km-ready) { visibility: hidden; }  /* 包み終わる前の一瞬を見せない */
+.km-line {
+  display: block; overflow: hidden;
+  padding: .06em 0 .08em; margin: -.06em 0 -.08em;
+}
+.km-line-in {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform var(--km-ldur, 900ms) cubic-bezier(.2, .75, .2, 1) var(--km-ld, 0ms);
+  will-change: transform;
+}
+[data-km~="lines"].km-in .km-line-in { transform: none; }
+
+/* ---------------------------------------------------------------------
+   expand ＝ 窓の中の写真が、スクロールで画面いっぱいに広がる（Ver1.2）
+   JSが動くと .km-expand-live が付き、背の高い区画＋stickyの舞台になる。
+   窓の広さ（clip-path）・写真の倍率（--km-xz）・見出しの濃さはJSがスクロール量から決める。
+   祖先に overflow:hidden/auto があると舞台が止まらない（overflow:clip は可）。
+   --------------------------------------------------------------------- */
+/* ふつうの並び（JSなし・「動きを減らす」設定）：全面の写真と見出しを上から順に */
+[data-km~="expand"]:not(.km-expand-live) > :is(img, picture, video),
+[data-km~="expand"]:not(.km-expand-live) [data-km-media] { display: block; width: 100%; height: auto; max-width: 100%; }
+[data-km~="expand"]:not(.km-expand-live) picture img { display: block; width: 100%; height: auto; }
+[data-km~="expand"]:not(.km-expand-live) [data-km-media]:not(img, picture, video) { aspect-ratio: 16 / 9; }
+/* 動く時 */
+.km-expand-live {
+  --km-sh: var(--km-stage-h, 100vh);
+  position: relative;
+  height: calc(var(--km-sh) + var(--km-units, 4) * var(--km-unit-len, 70vh));
+}
+@supports (height: 100svh) {
+  .km-expand-live { --km-sh: var(--km-stage-h, 100svh); }
+}
+/* 章の色：暗い章（文字は明るく）・明るい章（文字は暗く）。色は CSS変数で変えられる */
+.km-tone-dark {
+  --km-xbg: var(--km-x-dark, #141B2B);
+  --km-xfg: var(--km-x-dark-fg, #F8F5EE);
+  --km-xshade: var(--km-x-dark-shade, rgba(12, 18, 32, .38));
+}
+.km-tone-light {
+  --km-xbg: var(--km-x-light, #F8F5EE);
+  --km-xfg: var(--km-x-light-fg, #212A3B);
+  --km-xshade: var(--km-x-light-shade, rgba(248, 245, 238, .55));
+}
+.km-expand-live.km-x-ending { --km-xshade: transparent; }  /* 最後の箱の間は、写真の上の膜を外す */
+.km-expand-live > .km-xstage {
+  position: sticky; top: var(--km-stage-top, 0px);
+  height: var(--km-sh); overflow: hidden; isolation: isolate;
+  background-color: var(--km-xbg, #141B2B); color: var(--km-xfg, #F8F5EE);
+  transition: background-color .7s ease, color .7s ease;
+}
+.km-xmedia { position: absolute; inset: 0; z-index: 0; overflow: hidden; will-change: clip-path; }
+.km-xmedia > .km-xphoto {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; display: block;
+  object-fit: cover; transform: scale(var(--km-xz, 1)); transform-origin: 50% 50%; will-change: transform;
+}
+.km-xmedia > picture.km-xphoto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.km-xmedia::after {  /* 写真の上の薄い膜（暗い章は暗く・明るい章は明るく）＝文字を読みやすく */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-color: var(--km-xshade, rgba(12, 18, 32, .38));
+  transition: background-color .7s ease;
+}
+.km-xsays {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  display: grid; place-items: center; padding: clamp(16px, 4vw, 48px);
+}
+.km-xsays > [data-km-say] {
+  grid-area: 1 / 1; margin: 0; max-width: 100%; text-align: center; color: inherit;
+  opacity: 0; visibility: hidden;
+  transform: translate3d(0, var(--km-sy, 0px), 0); will-change: opacity, transform;
+}
+.km-xend {  /* 最後の箱：窓の右（狭い画面は下）に、上下の真ん中で */
+  position: absolute; z-index: 3; left: 58%; right: 6%; top: 14%; bottom: 14%;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  color: inherit; opacity: 0; visibility: hidden;
+  transform: translate3d(0, var(--km-ey, 0px), 0);
+}
+.km-narrow .km-xend { left: 6%; right: 6%; top: 58%; bottom: 5%; }
+.km-xbar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 4; background: rgba(128, 128, 128, .22); }
+.km-xbar i { position: absolute; inset: 0; background: var(--km-foil); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* 「もう一度」の時に、動きを切って最初の形へ戻す（JSが一瞬だけ付ける） */
+[data-km].km-reset, [data-km].km-reset .km-line-in { transition: none !important; }
+
+/* ---------------------------------------------------------------------
+   「動きを減らす」設定の人：動かさず最後の形
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html.km-js [data-km~="reveal"] { opacity: 1; transform: none; filter: none; transition: none; }
+  [data-km~="fan"] > *, [data-km~="tilt"], [data-km~="magnet"] { transition: none; }
+  html.km-js [data-km~="loader"] { display: none; }
+  .km-gradient-css { animation: none; }
+  .km-ripple-dot { display: none; }
+  .km-metal-wobble { filter: none; }
+  html.km-js [data-km~="settle"] { transform: none; transition: none; }
+  .km-line-in { transform: none; transition: none; }
+  .km-expand-live > .km-xstage, .km-xmedia::after { transition: none; }  /* expand はJSが「ふつうの並び」のままにする */
+}
+
+/* 印刷の時は全部見せる */
+@media print {
+  html.km-js [data-km~="reveal"] { opacity: 1 !important; transform: none !important; filter: none !important; }
+  html.km-js [data-km~="settle"], .km-line-in { transform: none !important; }
+  .km-pixel-canvas, html.km-js [data-km~="loader"] { display: none !important; }
+  .km-scrub-live { height: auto !important; }
+  .km-scrub-live > .km-stage { position: relative !important; height: auto !important; }
+  .km-stage [data-km-step] { position: relative !important; opacity: 1 !important; visibility: visible !important; }
+  .km-stage figcaption { opacity: 1 !important; }
+  .km-expand-live { height: auto !important; }
+  .km-expand-live > .km-xstage { position: relative !important; height: auto !important; overflow: visible !important; background: none !important; color: inherit !important; }
+  .km-xmedia { position: relative !important; clip-path: none !important; -webkit-clip-path: none !important; aspect-ratio: 16 / 9; }
+  .km-xmedia::after, .km-xbar { display: none !important; }
+  .km-xsays, .km-xend { position: static !important; display: block !important; padding: 0 !important; }
+  .km-xsays > [data-km-say], .km-xend { opacity: 1 !important; visibility: visible !important; transform: none !important; margin: .6em 0 !important; }
+}

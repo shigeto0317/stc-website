@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1630">
+<title>クリスマスカード｜株式会社ST CONSULTING</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="株式会社ST CONSULTINGより クリスマスカードが届きました">
+<meta property="og:description" content="タップして開いてください">
+<meta property="og:image" content="https://www.st-consul.co.jp/xmas/assets/ogp.jpg">
+<meta property="og:url" content="https://www.st-consul.co.jp/xmas/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/motion.css?v=20261224b">
+
+<style>
+:root{
+  --navy:#0B1630; --night:#17305E; --gold:#C9A45C; --gold2:#F3D98B; --ivory:#F8F5EE;
+  --ink:#0B1630; --ink2:#44527A;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --latin:Georgia,"Times New Roman",serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--navy);overflow:hidden;overscroll-behavior:none;
+  font-family:var(--mincho);color:var(--ivory);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+#app{position:fixed;left:0;top:0;width:100%;height:100vh;height:100svh;overflow:hidden;background:var(--navy)}
+
+/* ---- 映像まわり ---- */
+#bgPoster{position:absolute;inset:0;background:var(--navy) center/cover no-repeat;z-index:0}
+#film{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:1;display:block;
+  will-change:transform;background:transparent}
+/* 金白の幕。カードより手前に置き、ワイプの輪の外側だけを残す（--wr が輪の半径） */
+#flash{--wr:0px;position:absolute;inset:0;z-index:45;pointer-events:none;opacity:0;transition:opacity .6s ease-in;
+  background:radial-gradient(circle at 50% 52%,#FFFBEA 0,#F7E6AE 45%,#D9B766 100%);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,transparent calc(var(--wr) - 1px),#000 var(--wr));
+  mask-image:radial-gradient(circle at 50% 50%,transparent calc(var(--wr) - 1px),#000 var(--wr))}
+#flash.on{opacity:1}
+#flash.off{display:none}
+
+/* ---- タップ層と札 ---- */
+#tap{position:absolute;inset:0;z-index:30;pointer-events:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#tap.live{pointer-events:auto}
+#tap .km-ripple-dot{opacity:.16}
+.hint{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;
+  opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;cursor:pointer}
+.hint.show{opacity:1;visibility:visible;transition:opacity .9s ease}
+.hint .ring{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;
+  border:1.5px solid var(--gold2);box-shadow:0 0 18px rgba(243,217,139,.55),inset 0 0 14px rgba(243,217,139,.35);
+  animation:pulse 2.2s ease-out infinite}
+.hint .ring::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid rgba(243,217,139,.55);
+  animation:pulse 2.2s ease-out .5s infinite}
+.hint .lab{position:absolute;left:0;top:50px;transform:translateX(-50%);white-space:nowrap;
+  font-size:14px;letter-spacing:.2em;padding:7px 16px 7px 18px;border-radius:99px;
+  background:rgba(11,22,48,.55);border:1px solid rgba(243,217,139,.55);color:var(--gold2);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hint:focus-visible .ring{outline:2px solid #fff;outline-offset:6px}
+@keyframes pulse{0%{transform:scale(.72);opacity:1}80%,100%{transform:scale(1.28);opacity:0}}
+
+/* ---- 扉 ---- */
+#door{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 85% at 50% 0%,#1d3a6c 0%,#122550 42%,#0B1630 100%);
+  transition:transform .9s cubic-bezier(.76,0,.2,1);will-change:transform;
+  padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
+#door::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold2) 50%,var(--gold) 80%,transparent);
+  box-shadow:0 0 18px rgba(243,217,139,.7)}
+#door.up{transform:translate3d(0,-101%,0);pointer-events:none}
+.door-in{position:relative;width:min(92vw,560px);text-align:center;display:flex;flex-direction:column;align-items:center}
+#doorText{width:100%}
+#doorText>div{display:block}
+.d-label{font-family:var(--latin);font-style:italic;font-size:clamp(14px,3.6vw,17px);letter-spacing:.34em;
+  color:var(--gold2);text-transform:none;padding-left:.34em}
+.d-co{margin-top:18px;font-size:clamp(13px,3.5vw,16px);letter-spacing:.14em;color:rgba(248,245,238,.78)}
+.d-name{margin-top:14px;font-size:clamp(30px,9vw,52px);line-height:1.35;font-weight:600;letter-spacing:.08em;
+  word-break:keep-all;overflow-wrap:anywhere;color:var(--ivory)}
+.d-name .hn{font-size:.52em;margin-left:.5em;letter-spacing:.2em}
+.d-sub{margin-top:18px;font-size:clamp(12px,3.3vw,15px);line-height:1.9;letter-spacing:.1em;color:rgba(248,245,238,.82);white-space:pre-line}
+.d-rule{width:56px;height:1px;margin:28px auto 30px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.open{position:relative;width:104px;height:104px;border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 28%,#fff1bf 0,var(--gold2) 28%,var(--gold) 70%,#9d7a35 100%);
+  color:var(--navy);font-size:19px;font-weight:700;letter-spacing:.16em;padding-left:.16em;
+  box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 10px 34px rgba(201,164,92,.45),0 0 60px rgba(243,217,139,.25);
+  animation:halo 2.8s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.open:focus-visible{outline:2px solid #fff;outline-offset:5px}
+.open:active{transform:scale(.96)}
+.open:disabled{opacity:.55;cursor:default;animation:none}
+@keyframes halo{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 10px 34px rgba(201,164,92,.45),0 0 40px rgba(243,217,139,.2)}
+  50%{box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 10px 40px rgba(201,164,92,.6),0 0 84px rgba(243,217,139,.42)}}
+.d-note{margin:16px 0 0;font-size:11px;letter-spacing:.12em;color:rgba(248,245,238,.55)}
+.prep{margin:10px 0 0;min-height:1.6em;font-size:12px;letter-spacing:.12em;color:rgba(248,245,238,.6)}
+
+/* ---- 音ボタン・状態表示 ---- */
+#snd{position:absolute;z-index:70;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));
+  width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,217,139,.5);cursor:pointer;
+  background:rgba(11,22,48,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;color:var(--gold2);padding:0;
+  -webkit-tap-highlight-color:transparent}
+#snd svg{width:22px;height:22px;display:block}
+#snd .off{display:none}
+#snd[aria-pressed="false"] .on{display:none}
+#snd[aria-pressed="false"] .off{display:block}
+#snd:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#status{position:absolute;z-index:65;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  padding:8px 18px;border-radius:99px;background:rgba(11,22,48,.6);border:1px solid rgba(243,217,139,.4);
+  color:var(--gold2);font-size:13px;letter-spacing:.14em;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;white-space:nowrap}
+#status.show{opacity:1;visibility:visible;transition:opacity .4s}
+
+/* ---- 雪・光の層 ---- */
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+
+/* ---- カード画面 ---- */
+#card{position:absolute;inset:0;z-index:40;display:none;
+  background:radial-gradient(120% 90% at 50% 42%,rgba(255,226,160,.40) 0%,rgba(214,150,72,.24) 30%,rgba(23,48,94,.80) 64%,rgba(8,16,38,.95) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#card{background:rgba(8,16,38,.9)}}
+.card-scroll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;
+  padding:max(62px,calc(env(safe-area-inset-top) + 50px)) 12px max(20px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.card-stack{margin:auto;display:flex;flex-direction:column;align-items:center;width:100%}
+#card{--pw:min(84vw,calc((100vh - 180px) / 1.5),500px);--pw:min(84vw,calc((100svh - 180px) / 1.5),500px);--fit:1}
+.tiltwrap{width:calc(var(--pw) + 22px);opacity:0;transform:translateY(18px) scale(.965);
+  transition:opacity 1.1s var(--ease),transform 1.4s var(--ease)}
+.tiltwrap.on{opacity:1;transform:none}
+.tiltwrap.on.km-ready{transform:none}
+.frame{--km-radius:22px;padding:11px;width:100%;border-radius:22px;
+  background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(243,217,139,.25)}
+.paper{position:relative;width:100%;aspect-ratio:2/3;border-radius:11px;overflow:hidden;
+  background:url(assets/card_paper.jpg) center/100% 100% no-repeat,linear-gradient(160deg,#FBF5E6,#F3E9D0);
+  box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.paper::before{content:"";position:absolute;inset:3.2%;border:1px solid rgba(201,164,92,.7);outline:1px solid rgba(201,164,92,.45);outline-offset:3px;pointer-events:none}
+.paper.has-img::before{display:none}
+.pin{position:absolute;inset:0;padding:12% 11.5% 11%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;color:var(--ink);font-size:calc(var(--pw) * .04 * var(--fit))}
+.pin.measure *{transform:none !important}
+.c-item{opacity:0;transform:translateY(10px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+.c-item.on{opacity:1;transform:none}
+.c-merry{width:calc(76% * var(--fit));position:relative}
+.c-merry img{display:block;width:100%;height:auto;opacity:0;
+  -webkit-mask-image:linear-gradient(100deg,#000 45%,transparent 55%);mask-image:linear-gradient(100deg,#000 45%,transparent 55%);
+  -webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:100% 0;mask-position:100% 0}
+.c-merry.on img{opacity:1;-webkit-mask-position:0 0;mask-position:0 0;
+  transition:opacity .5s ease,-webkit-mask-position 2.2s cubic-bezier(.45,.1,.2,1),mask-position 2.2s cubic-bezier(.45,.1,.2,1)}
+.c-merry .mtxt{display:none;font-family:"Snell Roundhand","Apple Chancery","Zapfino","Lucida Handwriting","Segoe Script","Brush Script MT",Georgia,serif;
+  font-style:italic;font-size:2.7em;line-height:1.2;padding:.1em .2em;opacity:0;transition:opacity 1.4s ease}
+.c-merry.txt .mtxt{display:inline-block}
+.c-merry.txt img{display:none}
+.c-merry.txt.on .mtxt{opacity:1}
+.c-co{margin-top:.5em;font-size:.86em;letter-spacing:.14em;color:var(--ink2);min-height:0}
+.c-co:empty{display:none}
+.c-name{margin-top:.35em;font-size:2.15em;line-height:1.3;font-weight:700;letter-spacing:.07em;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
+.c-name .hn{font-size:.5em;margin-left:.45em;letter-spacing:.2em;font-weight:600}
+.c-rule{width:3.2em;height:1px;margin:.9em auto .85em;background:linear-gradient(90deg,transparent,#B08A3A,transparent)}
+.c-body{visibility:hidden;line-height:1.95;letter-spacing:.05em;max-width:100%;word-break:auto-phrase;line-break:strict;text-wrap:balance}
+.c-body p{text-wrap:balance}
+.c-body.go{visibility:visible}
+.c-body p{margin:0 0 .35em}
+.c-body p:empty{display:none}
+.c-sig{margin-top:.9em;color:var(--ink2);line-height:1.7;letter-spacing:.1em;font-size:.9em}
+.c-sig .role{font-size:.8em;letter-spacing:.14em;margin-right:.8em}
+.c-sig .fn{font-size:1.12em;color:var(--ink);letter-spacing:.2em}
+.c-logo{position:relative;width:68%;aspect-ratio:5927/600;margin-top:1.2em;flex:none}
+.c-logo .plogo{position:absolute;left:-12.5%;top:50%;width:125%;transform:translateY(-50%);aspect-ratio:5927/600;min-height:0}
+.c-logo .logo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.4s ease}
+.c-logo .km-particles-canvas{transition:opacity 1.2s ease}
+.c-logo.settled .logo-img{opacity:1}
+.c-logo.settled .km-particles-canvas{opacity:0}
+.c-logo.reduced .logo-img{opacity:1;transition:none}
+.c-logo.reduced .km-particles-canvas{display:none}
+.actions{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.actions.on{opacity:1;pointer-events:auto}
+.btn{display:inline-block;min-height:42px;padding:11px 22px;border-radius:99px;border:1px solid rgba(243,217,139,.65);
+  background:rgba(11,22,48,.4);color:var(--gold2);font-size:13px;letter-spacing:.16em;text-decoration:none;cursor:pointer;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent;transition:background .3s}
+.btn:hover{background:rgba(243,217,139,.16)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* 動きを減らす設定：揺らし・脈打ちを止め、フェードだけにする */
+@media (prefers-reduced-motion:reduce){
+  #door{transition:opacity .5s ease}
+  #door.up{transform:none;opacity:0}
+  .open,.hint .ring,.hint .ring::after{animation:none}
+  .tiltwrap{transform:none;transition:opacity .8s ease}
+  .c-item{transform:none;transition:opacity .8s ease}
+  .c-merry img{-webkit-mask-image:none;mask-image:none;transition:opacity .8s ease}
+  #flash{transition:opacity .4s}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bgPoster"></div>
+  <video id="film" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+  <div id="flash"></div>
+
+  <div id="tap" data-km="ripple" data-km-color="#F3D98B">
+    <button class="hint" id="hintStar" type="button" aria-label="星をタップして進む"><span class="ring"></span><span class="lab">星をタップ</span></button>
+    <button class="hint" id="hintGift" type="button" aria-label="プレゼントをタップして進む"><span class="ring"></span><span class="lab">プレゼントをタップ</span></button>
+  </div>
+
+  <section id="card" aria-label="クリスマスカード">
+    <div class="card-scroll">
+      <div class="card-stack">
+        <div class="tiltwrap" id="tilt" data-km="tilt" data-km-max="6">
+          <div class="frame" data-km="glass">
+            <div class="paper" id="paper">
+              <div class="pin" id="pin">
+                <div class="c-merry" id="cMerry"><img id="merryImg" src="assets/merry.png" alt="Merry Christmas"><span class="mtxt" id="merryTxt" aria-hidden="true">Merry Christmas</span></div>
+                <div class="c-co c-item" id="cCo"></div>
+                <div class="c-name c-item" id="cName"><span id="nm"></span><span class="hn" id="hn"></span></div>
+                <div class="c-rule c-item" id="cRule"></div>
+                <div class="c-body" id="cBody" data-km="lines" data-km-dur="1000" data-km-stagger="420" data-km-delay="0"></div>
+                <div class="c-sig c-item" id="cSig"><span class="role">代表取締役</span><span class="fn">田代 茂人</span></div>
+                <div class="c-logo" id="cLogo"><div class="plogo" id="pLogo" data-km="particles" data-km-image="assets/stc_logo_color.png" data-km-gap="2" data-km-max="2600" aria-hidden="true"></div><img class="logo-img" id="logoImg" src="assets/stc_logo_color.png" alt="株式会社ST CONSULTING"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="actions" id="actions">
+          <button class="btn" id="again" type="button">もう一度見る</button>
+          <a class="btn" href="https://www.st-consul.co.jp/" target="_blank" rel="noopener noreferrer">STCのホームページ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="door" aria-label="クリスマスカードの扉">
+    <div class="door-in">
+      <div id="doorText" data-km="lines" data-km-dur="1100" data-km-stagger="180" data-km-delay="250">
+        <div class="d-label">Christmas Greeting</div>
+        <div class="d-co" id="dCo"></div>
+        <div class="d-name" id="dName"><span id="dNm"></span><span class="hn" id="dHn"></span></div>
+        <div class="d-sub" id="dSub"></div>
+      </div>
+      <div class="d-rule"></div>
+      <button class="open" id="openBtn" type="button" data-km="ripple" data-km-color="#ffffff">ひらく</button>
+      <p class="d-note">音楽が流れます（右上のボタンで消せます）</p>
+      <p class="prep" id="prep" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <button id="snd" type="button" aria-pressed="true" aria-label="音 オン（押すと消えます）">
+    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" fill-opacity=".25"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" fill-opacity=".25"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+  </button>
+  <div id="status" role="status" aria-live="polite"></div>
+</div>
+
+<script src="assets/motion.js?v=20261224b"></script>
+<script src="assets/config.js?v=20261224b"></script>
+<script src="assets/shared.js?v=20261224b"></script>
+<script src="assets/card.js?v=20261224b"></script>
+</body>
+</html>
