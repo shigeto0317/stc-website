@@ -195,7 +195,27 @@ function freq(n) {
   var m = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, k = /^([A-G])(\d)$/.exec(n);
   return 440 * Math.pow(2, (m[k[1]] + (+k[2] + 1) * 12 - 69) / 12);
 }
+/* iPhoneはマナーモード（消音スイッチ）中、Web Audio の音を鳴らさない。
+   iOS 17以降は audioSession を「再生」にすれば鳴る。無い端末は無音の音声をくり返し流して同じ扱いにしてもらう */
+var keepAlive = null;
+function audioSessionPlayback() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return true; } } catch (e) {}
+  return false;
+}
+audioSessionPlayback();
+function unlockIOS() {                  // 必ず操作（クリック・タップ）の中で呼ぶ
+  if (audioSessionPlayback() || !soundOn) { return; }
+  try {
+    if (!keepAlive) {
+      keepAlive = document.createElement('audio');
+      keepAlive.src = 'assets/silence.wav'; keepAlive.loop = true;
+      keepAlive.setAttribute('playsinline', ''); keepAlive.setAttribute('aria-hidden', 'true');
+    }
+    var q = keepAlive.play(); if (q && q.catch) { q.catch(function () {}); }
+  } catch (e) {}
+}
 function audioInit() {
+  unlockIOS();
   if (AC) { return; }
   var Ctor = window.AudioContext || window.webkitAudioContext;
   if (!Ctor) { return; }
@@ -298,8 +318,8 @@ sndBtn.addEventListener('click', function () {
   sndBtn.setAttribute('aria-label', soundOn ? '音 オン（押すと消えます）' : '音 オフ（押すと鳴ります）');
   if (!AC) { return; }
   master.gain.cancelScheduledValues(AC.currentTime);
-  if (soundOn) { AC.resume(); master.gain.setTargetAtTime(0.9, AC.currentTime, 0.05); }
-  else { master.gain.setTargetAtTime(0, AC.currentTime, 0.03); setTimeout(function () { if (!soundOn && AC) { AC.suspend(); } }, 250); }
+  if (soundOn) { unlockIOS(); AC.resume(); master.gain.setTargetAtTime(0.9, AC.currentTime, 0.05); }
+  else { if (keepAlive) { try { keepAlive.pause(); } catch (e) {} } master.gain.setTargetAtTime(0, AC.currentTime, 0.03); setTimeout(function () { if (!soundOn && AC) { AC.suspend(); } }, 250); }
 });
 
 /* ================================================================
@@ -556,7 +576,7 @@ function endTap() {
   hints.star.classList.remove('show'); hints.gift.classList.remove('show');
 }
 /* 操作の外の resume は iPhone で断られることがあるので、タップの中でも音を戻す */
-function resumeSound() { if (AC && soundOn && AC.state !== 'running') { try { AC.resume(); } catch (e) {} } }
+function resumeSound() { if (AC && soundOn) { unlockIOS(); if (AC.state !== 'running') { try { AC.resume(); } catch (e) {} } } }
 tap.addEventListener('pointerdown', function (e) {
   if (!tapResolve || !tapReady || (e.button && e.pointerType === 'mouse')) { return; }
   var r = tapResolve; endTap(); resumeSound();
